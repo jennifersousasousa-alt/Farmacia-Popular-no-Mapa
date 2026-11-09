@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmácia Popular no Mapa</title>
+<meta name="description" content="Aplicação para localizar e visualizar, em mapa, as farmácias participantes do Programa Farmácia Popular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#0E7C5A;
+  --ink:#10302B;
+  --muted:#3F5752;
+  --ground:#F5F7F2;
+  --line:#DCE4DC;
+  --link:#0E6B4E;
+  --dark:#10302B;
+  --dark-2:#173D36;
+  --dark-line:#2C4F48;
+  --mint:#9FD8C0;
+  --pin:#C7381D;
+  --pin-soft:#E8907C;
+  --blue:#2F6FD6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}a:hover{color:#0A4A36}
+button{font-family:inherit;cursor:pointer;transition:background-color .2s,color .2s,transform .2s,box-shadow .2s,border-color .2s}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--link)}
+h1,h2,h3{margin:0}
+h2{font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+.lead{font-size:18px;line-height:1.65;color:var(--muted)}
+section{scroll-margin-top:72px}
+
+/* Cabeçalho */
+header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(245,247,242,.94);backdrop-filter:blur(8px)}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;font-weight:600}
+nav a{text-decoration:none;padding:10px 0}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{color:#fff;filter:brightness(1.08)}
+.btn-ghost{border:1.5px solid var(--ink);color:var(--ink)}.btn-ghost:hover{background:var(--ink);color:#fff}
+
+/* Hero */
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding-top:64px;padding-bottom:88px}
+.hero-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.hero h1{font-size:clamp(36px,5.2vw,56px);line-height:1.04;font-weight:800;letter-spacing:-.03em}
+.hero-map{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.map-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.locate{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--blue);background:#fff;color:#1D4F9E;font-weight:700;font-size:14px}
+.locate[aria-pressed="true"]{background:var(--blue);color:#fff}
+.map{position:relative;height:460px;border-radius:24px;overflow:hidden;background:#E2EBE3;border:1px solid #CCD9CE}
+.map svg.bg,.map svg.route{position:absolute;inset:0;width:100%;height:100%}
+.map svg.route{pointer-events:none}
+.pin{position:absolute;width:44px;height:52px;margin-left:-7px;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%}
+.pin path{fill:var(--pin-soft)}
+.pin[aria-pressed="true"]{transform:scale(1.3);z-index:2}
+.pin[aria-pressed="true"] path{fill:var(--pin)}
+.pin:hover{transform:scale(1.15)}
+.pin[aria-pressed="true"]:hover{transform:scale(1.3)}
+.me{position:absolute;left:14%;top:46%;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,111,214,.45)}100%{box-shadow:0 0 0 18px rgba(47,111,214,0)}}
+.card{position:absolute;left:16px;right:16px;bottom:16px;background:#fff;border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(16,48,43,.12)}
+.card-icon{width:44px;height:44px;border-radius:12px;background:#FBE6E1;display:flex;align-items:center;justify-content:center;flex:none}
+.badge{font-size:12px;font-weight:700;color:#1D4F9E;background:#E3ECFA;padding:3px 8px;border-radius:999px}
+.route-btn{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#E6F2EC;color:#0A4A36;font-weight:700;font-size:14px;white-space:nowrap}
+.route-btn:hover{background:#D3EADF}
+[hidden]{display:none !important}
+
+/* Objetivo */
+.white{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.block{padding-top:88px;padding-bottom:88px;display:flex;flex-direction:column;gap:40px}
+.intro{display:flex;flex-wrap:wrap;gap:24px 64px;align-items:flex-end}
+.intro > div{flex:1 1 320px;display:flex;flex-direction:column;gap:12px}
+.intro > p{flex:1 1 420px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tab{text-align:left;min-height:64px;padding:16px 20px;border-radius:16px;border:1.5px solid var(--line);background:var(--ground);color:var(--ink);display:flex;align-items:center;gap:14px;font-size:17px;font-weight:700}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab .num{font-family:'IBM Plex Mono',monospace;font-size:14px;opacity:.85}
+.panel{background:var(--ground);border-radius:22px;padding:36px;display:flex;flex-wrap:wrap;gap:28px 56px}
+.panel-main{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.bars{display:flex;gap:6px;margin-top:8px}
+.bars span{height:6px;flex:1;border-radius:3px;background:#D3DDD5;transition:background-color .3s}
+.bars span.on{background:var(--accent)}
+.items{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.items li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600}
+.round{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.round.out{border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.round.in{border:0;background:var(--ink);color:#fff}
+.fade{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Justificativa */
+.cards{display:flex;flex-wrap:wrap;gap:16px}
+.jcard{flex:1 1 340px;min-width:0;border-radius:22px;padding:36px;display:flex;flex-direction:column;gap:14px;transition:transform .2s,box-shadow .2s}
+.jcard:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(16,48,43,.10)}
+.jcard h3{font-size:24px;font-weight:800}
+.jcard p{font-size:16px;line-height:1.65}
+.facts{display:flex;flex-wrap:wrap;gap:16px}
+.fact{flex:1 1 260px;min-width:0;border-top:2px solid var(--ink);padding-top:18px;display:flex;flex-direction:column;gap:6px}
+.fact span{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact p{font-size:17px;line-height:1.55;font-weight:600}
+
+/* Cronograma */
+.dark{background:var(--dark);color:var(--ground)}
+.dark .eyebrow{color:var(--mint)}
+.progress{flex:0 1 380px;display:flex;flex-direction:column;gap:8px}
+.track{height:10px;border-radius:5px;background:var(--dark-line);overflow:hidden}
+.track div{height:100%;background:var(--mint);border-radius:5px;transition:width .6s}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.month{min-height:72px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--dark-line);background:var(--dark-2);color:var(--ground);text-align:left;display:flex;flex-direction:column;gap:4px}
+.month:hover{border-color:var(--mint)}
+.month[aria-selected="true"]{background:var(--mint);border-color:var(--mint);color:#0A2A25}
+.month b{font-size:18px}
+.month small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.detail{background:var(--dark-2);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
+.act{display:flex;gap:14px;align-items:baseline}
+.act span:first-child{font-family:'IBM Plex Mono',monospace;color:var(--mint);font-size:15px}
+.act span:last-child{font-size:22px;font-weight:700;line-height:1.35}
+.gantt-box{overflow-x:auto;border-radius:18px;border:1px solid var(--dark-line)}
+.gantt{min-width:780px}
+.grow{display:grid;grid-template-columns:minmax(300px,2.4fr) repeat(5,minmax(84px,1fr));align-items:center;border-top:1px solid var(--dark-line);transition:background-color .2s}
+.grow.head{border-top:0;background:var(--dark-2);font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#C9D8D2}
+.grow.head div{padding:16px 12px;text-align:center}
+.grow.head div:first-child{padding-left:20px;text-align:left}
+.grow.head div.sel{color:#fff}
+.grow.sel{background:#1E4A42}
+.glabel{padding:18px 20px;font-size:16px;line-height:1.45;display:flex;gap:12px}
+.glabel span:first-child{font-family:'IBM Plex Mono',monospace;color:var(--mint)}
+.gcell{padding:10px 8px}
+.gcell button{display:block;width:100%;height:30px;border-radius:8px;border:0}
+.gcell button:hover{filter:brightness(1.15)}
+.done{background:#4E7A6F}.now{background:var(--mint)}.next{background:#2C5A51;border:1px solid #4E7A6F !important}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#C9D8D2}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* Recursos */
+.res{display:flex;flex-wrap:wrap;gap:40px 64px;padding-top:88px;padding-bottom:88px}
+.res-head{flex:1 1 300px;display:flex;flex-direction:column;gap:12px}
+.res-body{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:10px 18px;border-radius:999px;background:#fff;border:1.5px solid #CCD9CE;color:var(--ink);font-size:15px;font-weight:600}
+.chip:hover{background:#E6EFE8;border-color:var(--link)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.info{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:14px;align-items:flex-start}
+
+/* Referências */
+.refs{margin:0;padding:0;list-style:none}
+.refs li{padding:22px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.65}
+.refs li:last-child{border-bottom:1px solid var(--line)}
+.refs a{word-break:break-all}
+
+/* Rodapé */
+footer{background:var(--dark);color:#C9D8D2}
+.foot{padding-top:48px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between;align-items:center;font-size:15px;line-height:1.6}
+.foot div{display:flex;flex-direction:column;gap:4px}
+.top{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--mint);color:var(--mint);font-weight:700;text-decoration:none}
+.top:hover{background:var(--mint);color:var(--dark)}
+
+@media (max-width:600px){
+  .map{height:400px}
+  .panel{padding:24px}
+  .detail{padding:22px}
+  .act span:last-child{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#topo">
+      <svg width="28" height="34" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1C7 1 1.5 6.5 1.5 13.5 1.5 23 14 35 14 35s12.5-12 12.5-21.5C26.5 6.5 21 1 14 1z" fill="var(--accent)"/><rect x="12" y="7.5" width="4" height="12" rx="1" fill="#fff"/><rect x="8" y="11.5" width="12" height="4" rx="1" fill="#fff"/></svg>
+      Farmácia Popular no Mapa
+    </a>
+    <nav aria-label="Seções">
+      <a href="#objetivo">Objetivo</a>
+      <a href="#justificativa">Justificativa</a>
+      <a href="#cronograma">Cronograma</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#referencias">Referências</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section id="topo" class="wrap hero">
+    <div class="hero-text">
+      <span class="eyebrow" style="color:var(--muted)">Projeto de extensão · Engenharia de Software · 2026</span>
+      <h1>Encontre no mapa a farmácia do Programa Farmácia Popular mais perto de você.</h1>
+      <p style="font-size:19px;line-height:1.6;color:var(--muted);max-width:560px">Uma aplicação para localizar e visualizar, em mapa, as farmácias participantes do Programa Farmácia Popular na região do projeto — desenvolvida com requisitos, modelagem, desenvolvimento e testes de software.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+        <a class="btn btn-primary" href="#objetivo">Conhecer o projeto</a>
+        <a class="btn btn-ghost" href="#cronograma">Ver cronograma</a>
+      </div>
+      <p style="font-size:14px;color:var(--muted)">Experimente: toque nos pinos do mapa ou use sua localização.</p>
+    </div>
+
+    <div class="hero-map">
+      <div class="map-bar">
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Demonstração do mapa</span><span style="font-size:12px;color:var(--muted)">Farmácias e endereços fictícios</span></span>
+        <button type="button" class="locate" id="locate" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <span id="locate-label">Usar minha localização</span>
+        </button>
+      </div>
+      <div class="map" id="map">
+        <svg class="bg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect x="380" y="40" width="170" height="120" rx="14" fill="#CFE0D2"/>
+          <rect x="40" y="300" width="140" height="110" rx="14" fill="#CFE0D2"/>
+          <path d="M-20 120 L620 90" stroke="#fff" stroke-width="22" fill="none"/>
+          <path d="M-20 280 L620 330" stroke="#fff" stroke-width="16" fill="none"/>
+          <path d="M150 -20 L230 480" stroke="#fff" stroke-width="18" fill="none"/>
+          <path d="M420 -20 L360 480" stroke="#fff" stroke-width="14" fill="none"/>
+          <path d="M-20 420 C150 380 260 200 620 210" stroke="#F4E2B8" stroke-width="12" fill="none"/>
+          <path d="M300 -20 L300 480" stroke="#fff" stroke-width="8" fill="none"/>
+          <path d="M-20 200 L620 190" stroke="#fff" stroke-width="8" fill="none"/>
+        </svg>
+        <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
+          <path d="M17 50 L17 41 L25 41 L25 27" stroke="#2F6FD6" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="me" id="me" hidden></div>
+        <div id="pins"></div>
+        <div class="card" id="card" aria-live="polite">
+          <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B83A21" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px">
+              <span style="font-weight:700;font-size:16px" id="card-name"></span>
+              <span class="badge" id="badge" hidden>Mais próxima</span>
+            </div>
+            <div style="font-size:14px;color:var(--muted)" id="card-address"></div>
+            <div style="font-size:13px;color:var(--muted)" id="card-hours"></div>
+          </div>
+          <button type="button" class="route-btn" id="route-btn">Ver rota</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Objetivo -->
+  <section id="objetivo" class="white">
+    <div class="wrap block">
+      <div class="intro">
+        <div>
+          <span class="eyebrow">01 · Objetivo</span>
+          <h2>Do requisito ao mapa funcionando</h2>
+        </div>
+        <p class="lead">Desenvolver uma aplicação que possibilite a localização e a visualização, em mapa, das farmácias participantes do Programa Farmácia Popular na região definida para o projeto, aplicando na prática as etapas da engenharia de software.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Etapas de engenharia de software" id="steps"></div>
+      <div class="panel" role="tabpanel" id="step-panel">
+        <div class="panel-main fade" id="step-main">
+          <span class="eyebrow" id="step-count"></span>
+          <h3 style="font-size:28px;font-weight:800;letter-spacing:-.01em" id="step-title"></h3>
+          <p class="lead" style="font-size:17px" id="step-text"></p>
+          <div class="bars" id="step-bars" aria-hidden="true"></div>
+        </div>
+        <div class="panel-side">
+          <span style="font-weight:700;font-size:15px">Artefatos esperados</span>
+          <ul class="items" id="step-items"></ul>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button type="button" class="round out" id="prev" aria-label="Etapa anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="round in" id="next" aria-label="Próxima etapa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Justificativa -->
+  <section id="justificativa" class="wrap block">
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+      <span class="eyebrow">02 · Justificativa</span>
+      <h2>Informação mais fácil, acesso mais rápido</h2>
+      <p class="lead">O projeto nasce da necessidade de facilitar o acesso da população às informações sobre os estabelecimentos participantes do Programa Farmácia Popular.</p>
+    </div>
+    <div class="cards">
+      <div class="jcard" style="background:var(--accent);color:#fff">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-3A3.5 3.5 0 0 0 7 18.5V20"/><circle cx="12" cy="8" r="3.5"/><path d="M21 20v-1a3 3 0 0 0-2.2-2.9M17.5 4.6a3 3 0 0 1 0 5.8M3 20v-1a3 3 0 0 1 2.2-2.9M6.5 4.6a3 3 0 0 0 0 5.8"/></svg>
+        <h3>Impacto social</h3>
+        <p>Ver as farmácias em um mapa ajuda a identificar os estabelecimentos próximos e faz com que os usuários encontrem mais rápido os locais disponíveis.</p>
+      </div>
+      <div class="jcard" style="background:#fff;border:1px solid var(--line)">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0E6B4E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+        <h3>Formação prática</h3>
+        <p style="color:var(--muted)">Os alunos aplicam conhecimentos de engenharia de software, desenvolvimento de sistemas, banco de dados e tecnologias de geolocalização em um problema real.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span>Local</span><p>Campina Grande – PB</p></div>
+      <div class="fact"><span>Público-alvo</span><p>População que precisa localizar estabelecimentos do Programa Farmácia Popular</p></div>
+      <div class="fact"><span>Instituição demandante / parceira</span><p>Unifacisa</p></div>
+    </div>
+  </section>
+
+  <!-- Cronograma -->
+  <section id="cronograma" class="dark">
+    <div class="wrap block" style="gap:36px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px 64px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span class="eyebrow">03 · Cronograma</span>
+          <h2>Agosto a dezembro de 2026</h2>
+        </div>
+        <div class="progress">
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:#C9D8D2"><span>Progresso do cronograma</span><span style="font-weight:700;color:#fff" id="progress-label"></span></div>
+          <div class="track"><div id="progress-bar" style="width:0"></div></div>
+        </div>
+      </div>
+      <div class="months" role="tablist" aria-label="Meses" id="months"></div>
+      <div class="detail fade" id="detail" aria-live="polite"></div>
+      <div class="gantt-box"><div class="gantt" id="gantt"></div></div>
+      <div class="legend">
+        <span><i class="done"></i>Concluída</span>
+        <span><i class="now"></i>Em andamento</span>
+        <span><i class="next"></i>Próxima</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recursos -->
+  <section id="recursos" class="wrap res">
+    <div class="res-head">
+      <span class="eyebrow">04 · Materiais e recursos</span>
+      <h2>O que usamos para construir</h2>
+      <p style="font-size:15px;line-height:1.6;color:var(--muted)">Toque em um recurso para ver em qual etapa ele entra.</p>
+    </div>
+    <div class="res-body">
+      <div class="chips" id="chips"></div>
+      <div class="info fade" id="info" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Referências -->
+  <section id="referencias" class="white" style="border-bottom:0">
+    <div class="wrap block" style="gap:32px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span class="eyebrow">05 · Referencial teórico</span>
+        <h2>Referências</h2>
+      </div>
+      <ol class="refs">
+        <li>SOMMERVILLE, Ian. <strong>Software Engineering</strong>. 10. ed. Harlow: Pearson Education, 2015.</li>
+        <li>BRASIL. Ministério da Saúde. <strong>Programa Farmácia Popular do Brasil</strong>. Brasília, DF: Ministério da Saúde, [s.d.]. Disponível em: <a href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular" target="_blank" rel="noopener">https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular</a>. Acesso em: 14 set. 2026.</li>
+        <li>IBGE – INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. <strong>Mapa Índice Digital</strong>. Rio de Janeiro: IBGE, 2021. Disponível em: <a href="https://www.ibge.gov.br/geociencias/cartas-e-mapas/folhas-topograficas/31409-mapa-indicedigital.html" target="_blank" rel="noopener">https://www.ibge.gov.br/geociencias/cartas-e-mapas/folhas-topograficas/31409-mapa-indicedigital.html</a>. Acesso em: 14 set. 2026.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <span style="color:#fff;font-weight:800;font-size:17px">Farmácia Popular no Mapa</span>
+      <span>Unifacisa · Sistema de Informação · 2026</span>
+    </div>
+    <div>
+      <span>Equipe: Jennifer de Sousa, Ryan Gabriel Goiana Gomes</span>
+      <span>Docente responsável: Genilson Medeiros Martins</span>
+    </div>
+    <a class="top" href="#topo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+      Voltar ao topo
+    </a>
+  </div>
+</footer>
+
+<script>
+/* ===== Configuração rápida =====
+   MES_ATUAL: índice do mês em andamento (0 = Ago, 1 = Set, 2 = Out, 3 = Nov, 4 = Dez).
+   Deixe como null para calcular automaticamente pela data do computador. */
+const MES_ATUAL = null;
+
+const $ = (id) => document.getElementById(id);
+const PIN_SVG = '<svg width="30" height="38" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1C7 1 1.5 6.5 1.5 13.5 1.5 23 14 35 14 35s12.5-12 12.5-21.5C26.5 6.5 21 1 14 1z" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13.5" r="4.5" fill="#fff"/></svg>';
+const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E6B4E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const INFO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E6B4E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+
+/* ===== Dados ===== */
+const FARMACIAS = [
+  { nome: 'Farmácia Bem Viver', endereco: 'Rua Fictícia das Palmeiras, 199 – Catolé', horario: 'Seg a sáb · 8:00 às 12:00 / 13:00 às 18:00', x: '22%', y: '18%' },
+  { nome: 'Drogaria Saúde Popular', endereco: 'Av. Exemplo Central, 845 – Centro', horario: 'Seg a sex · 7:30 às 19:00 · Sáb 8:00 às 13:00', x: '66%', y: '30%' },
+  { nome: 'Farmácia Vida & Cuidado', endereco: 'Rua Imaginária do Sol, 320 – Prata', horario: 'Seg a sáb · 8:00 às 12:00 / 13:00 às 18:00', x: '40%', y: '52%' },
+  { nome: 'Drogaria Nova Esperança', endereco: 'Rua Modelo dos Ipês, 57 – Bodocongó', horario: 'Todos os dias · 7:00 às 22:00', x: '80%', y: '64%' }
+];
+const MAIS_PROXIMA = 0;
+
+const ETAPAS = [
+  { n: '01', titulo: 'Levantamento de requisitos', texto: 'Entender o que a população precisa para localizar as farmácias participantes e transformar isso em requisitos claros para o sistema.', itens: ['Documento de requisitos', 'Histórias de usuário', 'Protótipo de telas'] },
+  { n: '02', titulo: 'Modelagem', texto: 'Estruturar os dados, as telas e os fluxos da aplicação antes de escrever o código, garantindo uma base sólida para o desenvolvimento.', itens: ['Diagramas do sistema', 'Modelo do banco de dados', 'Fluxos de navegação'] },
+  { n: '03', titulo: 'Desenvolvimento', texto: 'Construir a aplicação integrando banco de dados e serviços de mapas e geolocalização, com entregas incrementais em releases.', itens: ['Release 1', 'Release 2', 'Release final'] },
+  { n: '04', titulo: 'Testes de software', texto: 'Validar cada release para garantir que as farmácias apareçam corretamente no mapa e que a aplicação funcione para o usuário final.', itens: ['Plano de testes', 'Casos de teste', 'Relatório de resultados'] }
+];
+
+const MESES = ['Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MESES_NOME = ['Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const ACOES = [
+  { n: '01', texto: 'Formação das equipes, escolha do projeto/demandante e escrita do termo de abertura', mes: 0 },
+  { n: '02', texto: 'Coleta de requisitos e desenvolvimento do protótipo de telas', mes: 1 },
+  { n: '03', texto: 'Início do desenvolvimento da solução e entrega da release 1', mes: 2 },
+  { n: '04', texto: 'Entrega da release 2', mes: 3 },
+  { n: '05', texto: 'Entrega da release final', mes: 4 },
+  { n: '06', texto: 'Apresentação dos resultados', mes: 4 }
+];
+
+const RECURSOS = [
+  { nome: 'Computadores com acesso à internet', texto: 'Base de trabalho da equipe em todas as etapas, da pesquisa inicial à apresentação dos resultados.' },
+  { nome: 'Ambiente de desenvolvimento', texto: 'Onde a solução é programada e executada localmente durante as releases.' },
+  { nome: 'Prototipação de interfaces', texto: 'Usado na coleta de requisitos para desenhar e validar as telas antes do desenvolvimento.' },
+  { nome: 'Banco de dados', texto: 'Armazena as informações das farmácias participantes que serão exibidas no mapa.' },
+  { nome: 'Controle de versão', texto: 'Organiza o código da equipe e registra a evolução entre a release 1, a release 2 e a final.' },
+  { nome: 'APIs de mapas e geolocalização', texto: 'Exibem o mapa, posicionam as farmácias e permitem identificar os estabelecimentos próximos ao usuário.' },
+  { nome: 'Testes e disponibilização', texto: 'Recursos para validar a aplicação e colocá-la no ar para o público-alvo.' }
+];
+
+/* Mês atual: automático pela data (ago–dez de 2026), ou o valor fixo acima */
+function mesAtual() {
+  if (MES_ATUAL !== null) return MES_ATUAL;
+  const hoje = new Date();
+  const ano = hoje.getFullYear(), m = hoje.getMonth(); // 7 = agosto
+  if (ano < 2026 || (ano === 2026 && m < 7)) return 0;
+  if (ano > 2026) return 4;
+  return Math.min(4, m - 7);
+}
+const ATUAL = mesAtual();
+
+/* ===== Estado ===== */
+const state = { pin: 2, located: false, route: false, step: 0, month: ATUAL, res: 5 };
+
+function refit(el) { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); }
+
+/* ===== Mapa ===== */
+function renderMap() {
+  $('pins').innerHTML = FARMACIAS.map((f, i) =>
+    `<button type="button" class="pin" data-i="${i}" style="left:${f.x};top:${f.y}" aria-label="${f.nome}, ${f.endereco}" aria-pressed="${state.pin === i}">${PIN_SVG}</button>`
+  ).join('');
+  const showRoute = state.route && state.located && state.pin === MAIS_PROXIMA;
+  $('route').hidden = !showRoute;
+  $('me').hidden = !state.located;
+  $('card-name').textContent = FARMACIAS[state.pin].nome;
+  $('card-address').textContent = FARMACIAS[state.pin].endereco;
+  $('card-hours').textContent = FARMACIAS[state.pin].horario;
+  $('badge').hidden = !(state.located && state.pin === MAIS_PROXIMA);
+  $('route-btn').textContent = showRoute ? 'Ocultar rota' : 'Ver rota';
+  $('locate').setAttribute('aria-pressed', state.located);
+  $('locate-label').textContent = state.located ? 'Ocultar minha localização' : 'Usar minha localização';
+}
+$('pins').addEventListener('click', (e) => {
+  const b = e.target.closest('.pin'); if (!b) return;
+  state.pin = +b.dataset.i; state.route = false; renderMap(); refit($('card'));
+});
+$('locate').addEventListener('click', () => {
+  if (state.located) { state.located = false; state.route = false; }
+  else { state.located = true; state.pin = MAIS_PROXIMA; state.route = true; }
+  renderMap(); refit($('card'));
+});
+$('route-btn').addEventListener('click', () => {
+  if (state.route && state.located && state.pin === MAIS_PROXIMA) state.route = false;
+  else { state.located = true; state.route = true; state.pin = MAIS_PROXIMA; }
+  renderMap();
+});
+
+/* ===== Etapas (abas) ===== */
+function renderSteps() {
+  $('steps').innerHTML = ETAPAS.map((e, i) =>
+    `<button type="button" class="tab" role="tab" data-i="${i}" aria-selected="${state.step === i}" tabindex="${state.step === i ? 0 : -1}"><span class="num">${e.n}</span><span>${e.titulo}</span></button>`
+  ).join('');
+  const e = ETAPAS[state.step];
+  $('step-count').textContent = `Etapa ${e.n} de 04`;
+  $('step-title').textContent = e.titulo;
+  $('step-text').textContent = e.texto;
+  $('step-bars').innerHTML = ETAPAS.map((_, i) => `<span class="${i <= state.step ? 'on' : ''}"></span>`).join('');
+  $('step-items').innerHTML = e.itens.map((t) => `<li>${CHECK}${t}</li>`).join('');
+  refit($('step-main'));
+}
+function goStep(i) { state.step = (i + ETAPAS.length) % ETAPAS.length; renderSteps(); }
+$('steps').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) goStep(+b.dataset.i); });
+$('steps').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    goStep(state.step + (e.key === 'ArrowRight' ? 1 : -1));
+    $('steps').querySelector('[aria-selected="true"]').focus();
+  }
+});
+$('prev').addEventListener('click', () => goStep(state.step - 1));
+$('next').addEventListener('click', () => goStep(state.step + 1));
+
+/* ===== Cronograma ===== */
+const status = (i) => (i < ATUAL ? 'Concluído' : i === ATUAL ? 'Em andamento' : 'Próximo');
+const cls = (i) => (i < ATUAL ? 'done' : i === ATUAL ? 'now' : 'next');
+
+function renderSchedule() {
+  $('months').innerHTML = MESES.map((m, i) =>
+    `<button type="button" class="month" role="tab" data-i="${i}" aria-selected="${state.month === i}"><b>${m}</b><small>${status(i)}</small></button>`
+  ).join('');
+
+  const acoes = ACOES.filter((a) => a.mes === state.month);
+  $('detail').innerHTML =
+    `<span class="eyebrow">${MESES_NOME[state.month]} · ${status(state.month)}</span>` +
+    acoes.map((a) => `<div class="act"><span>${a.n}</span><span>${a.texto}</span></div>`).join('');
+  refit($('detail'));
+
+  let html = '<div class="grow head"><div>Ação</div>' +
+    MESES.map((m, i) => `<div class="${state.month === i ? 'sel' : ''}">${m}</div>`).join('') + '</div>';
+  html += ACOES.map((a) =>
+    `<div class="grow ${a.mes === state.month ? 'sel' : ''}"><div class="glabel"><span>${a.n}</span><span>${a.texto}</span></div>` +
+    MESES.map((_, i) => `<div class="gcell">${i === a.mes ? `<button type="button" class="${cls(i)}" data-i="${i}" aria-label="${a.texto} — ${MESES_NOME[i]}"></button>` : ''}</div>`).join('') +
+    '</div>'
+  ).join('');
+  $('gantt').innerHTML = html;
+}
+function goMonth(i) { state.month = i; renderSchedule(); }
+$('months').addEventListener('click', (e) => { const b = e.target.closest('.month'); if (b) goMonth(+b.dataset.i); });
+$('gantt').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) goMonth(+b.dataset.i); });
+
+function renderProgress() {
+  const pct = Math.round(((ATUAL + 0.5) / MESES.length) * 100);
+  $('progress-label').textContent = ATUAL === 4 ? 'Reta final' : `Etapa ${ATUAL + 1} de 5`;
+  requestAnimationFrame(() => { $('progress-bar').style.width = pct + '%'; });
+}
+
+/* ===== Recursos ===== */
+function renderResources() {
+  $('chips').innerHTML = RECURSOS.map((r, i) =>
+    `<button type="button" class="chip" data-i="${i}" aria-pressed="${state.res === i}">${r.nome}</button>`
+  ).join('');
+  const r = RECURSOS[state.res];
+  $('info').innerHTML = `${INFO}<div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">${r.nome}</span><span style="font-size:15px;line-height:1.6;color:var(--muted)">${r.texto}</span></div>`;
+  refit($('info'));
+}
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { state.res = +b.dataset.i; renderResources(); } });
+
+/* ===== Início ===== */
+renderMap();
+renderSteps();
+renderSchedule();
+renderProgress();
+renderResources();
+</script>
+</body>
+</html>
