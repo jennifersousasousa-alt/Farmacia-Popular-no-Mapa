@@ -57,7 +57,7 @@ nav a{text-decoration:none;padding:10px 0}
 .map-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .locate{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--blue);background:#fff;color:#1D4F9E;font-weight:700;font-size:14px}
 .locate[aria-pressed="true"]{background:var(--blue);color:#fff}
-.map{position:relative;height:460px;border-radius:24px;overflow:hidden;background:#E2EBE3;border:1px solid #CCD9CE}
+.map{position:relative;height:460px;border-radius:24px;overflow:hidden;background:#E2EBE3;border:1px solid #CCD9CE}.google-map{background:#E5E3DF}.map-status{font-size:13px;line-height:1.45;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.map-status strong{color:var(--ink)}
 .map svg.bg,.map svg.route{position:absolute;inset:0;width:100%;height:100%}
 .map svg.route{pointer-events:none}
 .pin{position:absolute;width:44px;height:52px;margin-left:-7px;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%}
@@ -211,40 +211,25 @@ footer{background:var(--dark);color:#C9D8D2}
 
     <div class="hero-map">
       <div class="map-bar">
-        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Demonstração do mapa</span><span style="font-size:12px;color:var(--muted)">Farmácias e endereços fictícios</span></span>
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Farmácias participantes</span><span style="font-size:12px;color:var(--muted)">Campina Grande · PB · base de 02/10/2026</span></span>
         <button type="button" class="locate" id="locate" aria-pressed="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           <span id="locate-label">Usar minha localização</span>
         </button>
       </div>
-      <div class="map" id="map">
-        <svg class="bg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect x="380" y="40" width="170" height="120" rx="14" fill="#CFE0D2"/>
-          <rect x="40" y="300" width="140" height="110" rx="14" fill="#CFE0D2"/>
-          <path d="M-20 120 L620 90" stroke="#fff" stroke-width="22" fill="none"/>
-          <path d="M-20 280 L620 330" stroke="#fff" stroke-width="16" fill="none"/>
-          <path d="M150 -20 L230 480" stroke="#fff" stroke-width="18" fill="none"/>
-          <path d="M420 -20 L360 480" stroke="#fff" stroke-width="14" fill="none"/>
-          <path d="M-20 420 C150 380 260 200 620 210" stroke="#F4E2B8" stroke-width="12" fill="none"/>
-          <path d="M300 -20 L300 480" stroke="#fff" stroke-width="8" fill="none"/>
-          <path d="M-20 200 L620 190" stroke="#fff" stroke-width="8" fill="none"/>
-        </svg>
-        <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
-          <path d="M17 50 L17 41 L25 41 L25 27" stroke="#2F6FD6" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <div class="me" id="me" hidden></div>
-        <div id="pins"></div>
+      <div class="map google-map" id="map" role="application" aria-label="Mapa das farmácias participantes em Campina Grande">
+        <div class="map-status" id="map-status" style="position:absolute;z-index:3;left:16px;top:16px;max-width:290px">Carregando estabelecimentos…</div>
         <div class="card" id="card" aria-live="polite">
           <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B83A21" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
           <div style="flex:1;min-width:0">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px">
-              <span style="font-weight:700;font-size:16px" id="card-name"></span>
+              <span style="font-weight:700;font-size:16px" id="card-name">Selecione um marcador</span>
               <span class="badge" id="badge" hidden>Mais próxima</span>
             </div>
-            <div style="font-size:14px;color:var(--muted)" id="card-address"></div>
+            <div style="font-size:14px;color:var(--muted)" id="card-address">Os dados serão exibidos aqui.</div>
             <div style="font-size:13px;color:var(--muted)" id="card-hours"></div>
           </div>
-          <button type="button" class="route-btn" id="route-btn">Ver rota</button>
+          <a class="route-btn" id="route-btn" href="#" target="_blank" rel="noopener" hidden>Ver rota</a>
         </div>
       </div>
     </div>
@@ -376,6 +361,7 @@ footer{background:var(--dark);color:#C9D8D2}
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script>
 /* ===== Configuração rápida =====
    MES_ATUAL: índice do mês em andamento (0 = Ago, 1 = Set, 2 = Out, 3 = Nov, 4 = Dez).
@@ -387,22 +373,22 @@ const PIN_SVG = '<svg width="30" height="38" viewBox="0 0 28 36" aria-hidden="tr
 const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E6B4E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const INFO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E6B4E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 
-/* ===== Dados ===== */
-const FARMACIAS = [
-  { nome: 'Farmácia Bem Viver', endereco: 'Rua Fictícia das Palmeiras, 199 – Catolé', horario: 'Seg a sáb · 8:00 às 12:00 / 13:00 às 18:00', x: '22%', y: '18%' },
-  { nome: 'Drogaria Saúde Popular', endereco: 'Av. Exemplo Central, 845 – Centro', horario: 'Seg a sex · 7:30 às 19:00 · Sáb 8:00 às 13:00', x: '66%', y: '30%' },
-  { nome: 'Farmácia Vida & Cuidado', endereco: 'Rua Imaginária do Sol, 320 – Prata', horario: 'Seg a sáb · 8:00 às 12:00 / 13:00 às 18:00', x: '40%', y: '52%' },
-  { nome: 'Drogaria Nova Esperança', endereco: 'Rua Modelo dos Ipês, 57 – Bodocongó', horario: 'Todos os dias · 7:00 às 22:00', x: '80%', y: '64%' }
-];
-const MAIS_PROXIMA = 0;
-
+/* ===== Dados e mapa real ===== */
+const MAPS_CONFIG = window.FARMACIA_CONFIG || { apiKey: '', enableGoogleMaps: true };
+const DATA_URL = 'data/farmacias-campina-grande.json';
+let FARMACIAS = [];
+let mapInstance = null;
+let userMarker = null;
+let mapMarkers = [];
+let selectedPharmacy = null;
+const state = { located: false, step: 0, month: 0, res: 5 };
+const MAP_CENTER = { lat: -7.23056, lng: -35.88111 };
 const ETAPAS = [
   { n: '01', titulo: 'Levantamento de requisitos', texto: 'Entender o que a população precisa para localizar as farmácias participantes e transformar isso em requisitos claros para o sistema.', itens: ['Documento de requisitos', 'Histórias de usuário', 'Protótipo de telas'] },
   { n: '02', titulo: 'Modelagem', texto: 'Estruturar os dados, as telas e os fluxos da aplicação antes de escrever o código, garantindo uma base sólida para o desenvolvimento.', itens: ['Diagramas do sistema', 'Modelo do banco de dados', 'Fluxos de navegação'] },
   { n: '03', titulo: 'Desenvolvimento', texto: 'Construir a aplicação integrando banco de dados e serviços de mapas e geolocalização, com entregas incrementais em releases.', itens: ['Release 1', 'Release 2', 'Release final'] },
   { n: '04', titulo: 'Testes de software', texto: 'Validar cada release para garantir que as farmácias apareçam corretamente no mapa e que a aplicação funcione para o usuário final.', itens: ['Plano de testes', 'Casos de teste', 'Relatório de resultados'] }
 ];
-
 const MESES = ['Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const MESES_NOME = ['Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const ACOES = [
@@ -413,62 +399,114 @@ const ACOES = [
   { n: '05', texto: 'Entrega da release final', mes: 4 },
   { n: '06', texto: 'Apresentação dos resultados', mes: 4 }
 ];
-
 const RECURSOS = [
   { nome: 'Computadores com acesso à internet', texto: 'Base de trabalho da equipe em todas as etapas, da pesquisa inicial à apresentação dos resultados.' },
   { nome: 'Ambiente de desenvolvimento', texto: 'Onde a solução é programada e executada localmente durante as releases.' },
   { nome: 'Prototipação de interfaces', texto: 'Usado na coleta de requisitos para desenhar e validar as telas antes do desenvolvimento.' },
-  { nome: 'Banco de dados', texto: 'Armazena as informações das farmácias participantes que serão exibidas no mapa.' },
-  { nome: 'Controle de versão', texto: 'Organiza o código da equipe e registra a evolução entre a release 1, a release 2 e a final.' },
+  { nome: 'Banco de dados SQLite', texto: 'Organiza a base nacional de farmácias e permite filtrar os estabelecimentos por município e UF.' },
+  { nome: 'Controle de versão', texto: 'Organiza o código da equipe e registra a evolução entre as releases.' },
   { nome: 'APIs de mapas e geolocalização', texto: 'Exibem o mapa, posicionam as farmácias e permitem identificar os estabelecimentos próximos ao usuário.' },
-  { nome: 'Testes e disponibilização', texto: 'Recursos para validar a aplicação e colocá-la no ar para o público-alvo.' }
+  { nome: 'Testes e disponibilização', texto: 'Recursos para validar a aplicação e publicá-la no GitHub Pages.' }
 ];
-
-/* Mês atual: automático pela data (ago–dez de 2026), ou o valor fixo acima */
 function mesAtual() {
   if (MES_ATUAL !== null) return MES_ATUAL;
-  const hoje = new Date();
-  const ano = hoje.getFullYear(), m = hoje.getMonth(); // 7 = agosto
+  const hoje = new Date(), ano = hoje.getFullYear(), m = hoje.getMonth();
   if (ano < 2026 || (ano === 2026 && m < 7)) return 0;
   if (ano > 2026) return 4;
   return Math.min(4, m - 7);
 }
 const ATUAL = mesAtual();
 
-/* ===== Estado ===== */
-const state = { pin: 2, located: false, route: false, step: 0, month: ATUAL, res: 5 };
-
-function refit(el) { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); }
-
-/* ===== Mapa ===== */
-function renderMap() {
-  $('pins').innerHTML = FARMACIAS.map((f, i) =>
-    `<button type="button" class="pin" data-i="${i}" style="left:${f.x};top:${f.y}" aria-label="${f.nome}, ${f.endereco}" aria-pressed="${state.pin === i}">${PIN_SVG}</button>`
-  ).join('');
-  const showRoute = state.route && state.located && state.pin === MAIS_PROXIMA;
-  $('route').hidden = !showRoute;
-  $('me').hidden = !state.located;
-  $('card-name').textContent = FARMACIAS[state.pin].nome;
-  $('card-address').textContent = FARMACIAS[state.pin].endereco;
-  $('card-hours').textContent = FARMACIAS[state.pin].horario;
-  $('badge').hidden = !(state.located && state.pin === MAIS_PROXIMA);
-  $('route-btn').textContent = showRoute ? 'Ocultar rota' : 'Ver rota';
-  $('locate').setAttribute('aria-pressed', state.located);
-  $('locate-label').textContent = state.located ? 'Ocultar minha localização' : 'Usar minha localização';
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 }
-$('pins').addEventListener('click', (e) => {
-  const b = e.target.closest('.pin'); if (!b) return;
-  state.pin = +b.dataset.i; state.route = false; renderMap(); refit($('card'));
-});
+function routeUrl(pharmacy, origin) {
+  const destination = encodeURIComponent(`${pharmacy.endereco}, ${pharmacy.bairro || ''}, ${pharmacy.municipio}, ${pharmacy.uf}, Brasil`);
+  const from = origin ? `&origin=${encodeURIComponent(`${origin.lat},${origin.lng}`)}` : '';
+  return `https://www.google.com/maps/dir/?api=1${from}&destination=${destination}&travelmode=driving`;
+}
+function distanceKm(a, b) {
+  const rad = Math.PI / 180, dLat = (b.lat-a.lat)*rad, dLng = (b.lng-a.lng)*rad;
+  const x = Math.sin(dLat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+function pharmacyPoint(f) { return { lat: Number(f.latitude), lng: Number(f.longitude) }; }
+function setMapStatus(message, strong=false) {
+  $('map-status').innerHTML = strong ? `<strong>${escapeHtml(message)}</strong>` : escapeHtml(message);
+}
+function selectPharmacy(index, origin) {
+  const f = FARMACIAS[index]; if (!f) return;
+  selectedPharmacy = f;
+  $('card-name').textContent = f.razao_social;
+  $('card-address').textContent = `${f.endereco}${f.bairro ? ` · ${f.bairro}` : ''} · ${f.municipio}/${f.uf}`;
+  $('card-hours').textContent = `CNPJ: ${f.cnpj} · Base: ${f.data_base.split('-').reverse().join('/')}`;
+  $('route-btn').hidden = false;
+  $('route-btn').href = routeUrl(f, origin);
+  if (mapInstance && f.latitude != null) mapInstance.panTo(pharmacyPoint(f));
+  mapMarkers.forEach((marker, i) => { if (marker) marker.setAnimation(i === index && window.google ? google.maps.Animation.BOUNCE : null); });
+}
+function renderFallback() {
+  const mapped = FARMACIAS.filter(f => f.latitude != null && f.longitude != null);
+  $('map').classList.remove('google-map');
+  $('map').style.background = '#E2EBE3';
+  setMapStatus(`${mapped.length} de ${FARMACIAS.length} estabelecimentos possuem coordenadas preparadas. Configure uma Maps Demo Key para visualizar o mapa real.`, true);
+  $('card-name').textContent = 'Mapa aguardando configuração';
+  $('card-address').textContent = 'A página continua navegável, mas o mapa Google precisa de uma chave de demonstração.';
+  $('card-hours').textContent = 'Consulte o README para configurar o acesso gratuito de prototipação.';
+  $('route-btn').hidden = true;
+}
+function initGoogleMap() {
+  if (!window.google || !google.maps) { renderFallback(); return; }
+  mapInstance = new google.maps.Map($('map'), { center: MAP_CENTER, zoom: 13, mapTypeControl: false, streetViewControl: false, fullscreenControl: true });
+  const bounds = new google.maps.LatLngBounds();
+  FARMACIAS.forEach((f, i) => {
+    if (f.latitude == null || f.longitude == null) return;
+    const marker = new google.maps.Marker({ map: mapInstance, position: pharmacyPoint(f), title: f.razao_social });
+    marker.addListener('click', () => selectPharmacy(i));
+    mapMarkers[i] = marker;
+    bounds.extend(marker.getPosition());
+  });
+  if (!bounds.isEmpty()) mapInstance.fitBounds(bounds, 48);
+  const mapped = FARMACIAS.filter(f => f.latitude != null && f.longitude != null).length;
+  setMapStatus(`${mapped} marcadores no mapa · ${FARMACIAS.length - mapped} endereços aguardam conferência`, true);
+  if (mapped) selectPharmacy(FARMACIAS.findIndex(f => f.latitude != null && f.longitude != null));
+}
+function loadGoogleMaps() {
+  return new Promise((resolve, reject) => {
+    if (!MAPS_CONFIG.enableGoogleMaps || !MAPS_CONFIG.apiKey) return reject(new Error('chave ausente'));
+    if (window.google && google.maps) return resolve();
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(MAPS_CONFIG.apiKey)}&v=weekly`;
+    script.async = true; script.defer = true;
+    script.onload = resolve; script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+async function loadPharmacies() {
+  try {
+    FARMACIAS = await fetch(DATA_URL).then(r => { if (!r.ok) throw new Error('dados indisponíveis'); return r.json(); });
+    try { await loadGoogleMaps(); initGoogleMap(); }
+    catch (_) { renderFallback(); }
+  } catch (_) {
+    setMapStatus('Não foi possível carregar a base local de estabelecimentos.', true);
+    $('card-name').textContent = 'Base não carregada';
+  }
+}
 $('locate').addEventListener('click', () => {
-  if (state.located) { state.located = false; state.route = false; }
-  else { state.located = true; state.pin = MAIS_PROXIMA; state.route = true; }
-  renderMap(); refit($('card'));
-});
-$('route-btn').addEventListener('click', () => {
-  if (state.route && state.located && state.pin === MAIS_PROXIMA) state.route = false;
-  else { state.located = true; state.route = true; state.pin = MAIS_PROXIMA; }
-  renderMap();
+  if (!navigator.geolocation) { setMapStatus('Seu navegador não disponibiliza geolocalização.'); return; }
+  $('locate-label').textContent = 'Obtendo localização…';
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    state.located = true;
+    if (mapInstance) {
+      if (userMarker) userMarker.setMap(null);
+      userMarker = new google.maps.Marker({ map: mapInstance, position: origin, title: 'Sua localização', icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: '#2F6FD6', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 } });
+      const nearest = FARMACIAS.map((f,i) => ({i, d: f.latitude == null ? Infinity : distanceKm(origin, pharmacyPoint(f))})).sort((a,b) => a.d-b.d)[0];
+      if (nearest && nearest.d !== Infinity) { mapInstance.panTo(pharmacyPoint(FARMACIAS[nearest.i])); selectPharmacy(nearest.i, origin); $('badge').hidden = false; }
+      setMapStatus('Localização encontrada. O marcador azul representa você.', true);
+    } else setMapStatus('Localização encontrada. Configure uma chave para posicioná-la no mapa.');
+    $('locate-label').textContent = 'Atualizar minha localização';
+  }, () => { $('locate-label').textContent = 'Usar minha localização'; setMapStatus('Não foi possível obter sua localização. Verifique a permissão do navegador.'); });
 });
 
 /* ===== Etapas (abas) ===== */
@@ -541,7 +579,7 @@ function renderResources() {
 $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { state.res = +b.dataset.i; renderResources(); } });
 
 /* ===== Início ===== */
-renderMap();
+loadPharmacies();
 renderSteps();
 renderSchedule();
 renderProgress();
