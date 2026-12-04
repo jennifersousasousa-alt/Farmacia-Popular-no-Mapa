@@ -421,6 +421,12 @@ const ATUAL = mesAtual();
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 }
+function refit(el) {
+  if (!el) return;
+  el.classList.remove('fade');
+  void el.offsetWidth;
+  el.classList.add('fade');
+}
 function routeUrl(pharmacy, origin) {
   const destination = encodeURIComponent(`${pharmacy.endereco}, ${pharmacy.bairro || ''}, ${pharmacy.municipio}, ${pharmacy.uf}, Brasil`);
   const from = origin ? `&origin=${encodeURIComponent(`${origin.lat},${origin.lng}`)}` : '';
