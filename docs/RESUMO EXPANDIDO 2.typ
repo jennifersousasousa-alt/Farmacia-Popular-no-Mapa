@@ -37,7 +37,11 @@ Na implementação, foi construída uma página estática em HTML, CSS e JavaScr
 
 = Resultados e discussão
 
+<<<<<<< Updated upstream
 O resultado foi um protótipo funcional, responsivo e compatível com a proposta de primeira disponibilização no GitHub Pages. A separação entre SQLite nacional e JSON municipal produziu uma solução adequada ao ambiente estático: o banco preservou a abrangência de 27.538 registros para futuras expansões, enquanto a página carregou apenas o recorte de 34 estabelecimentos necessário à demonstração inicial. Essa decisão reduziu a complexidade do navegador e manteve a possibilidade de geração de novos recortes por município e UF.
+=======
+O resultado foi um protótipo funcional, responsivo e utilizado na apresentação acadêmica realizada em dezembro de 2026, mantendo a compatibilidade com a proposta de disponibilização no GitHub Pages. A separação entre SQLite nacional e JSON municipal produziu uma solução adequada ao ambiente estático: o banco preservou a abrangência de 27.538 registros para futuras expansões, enquanto a página carregou apenas o recorte de 34 estabelecimentos necessário à demonstração. Essa decisão reduziu a complexidade do navegador e manteve a possibilidade de geração de novos recortes por município e UF.
+>>>>>>> Stashed changes
 
 A integração com o mapa tornou a consulta mais concreta do que a listagem textual original. Os 25 registros com coordenadas preparadas puderam ser representados por marcadores e associados a endereço, bairro, CNPJ e data da base. A localização do navegador e os links de rota ampliaram a utilidade prática sem introduzir uma chamada de rota própria a cada ação. A validação técnica também confirmou que o cronograma, os meses, o gráfico de Gantt e a área de materiais e recursos foram carregados corretamente, corrigindo o problema anterior de conteúdo que permanecia ausente.
 

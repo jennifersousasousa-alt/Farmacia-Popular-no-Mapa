@@ -315,9 +315,7 @@ footer{background:var(--dark);color:#C9D8D2}
       <div class="detail fade" id="detail" aria-live="polite"></div>
       <div class="gantt-box"><div class="gantt" id="gantt"></div></div>
       <div class="legend">
-        <span><i class="done"></i>Concluída</span>
-        <span><i class="now"></i>Em andamento</span>
-        <span><i class="next"></i>Próxima</span>
+        <span><i class="done"></i>Cronograma concluído em dezembro de 2026</span>
       </div>
     </div>
   </section>
@@ -370,10 +368,9 @@ footer{background:var(--dark);color:#C9D8D2}
 
 <script src="config.js"></script>
 <script>
-/* ===== Configuração rápida =====
-   MES_ATUAL: índice do mês em andamento (0 = Ago, 1 = Set, 2 = Out, 3 = Nov, 4 = Dez).
-   Deixe como null para calcular automaticamente pela data do computador. */
-const MES_ATUAL = null;
+/* ===== Cronograma concluído =====
+   A apresentação dos resultados ocorreu em dezembro de 2026. */
+const MES_ATUAL = 4;
 
 const $ = (id) => document.getElementById(id);
 const PIN_SVG = '<svg width="30" height="38" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1C7 1 1.5 6.5 1.5 13.5 1.5 23 14 35 14 35s12.5-12 12.5-21.5C26.5 6.5 21 1 14 1z" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13.5" r="4.5" fill="#fff"/></svg>';
@@ -389,7 +386,11 @@ let mapInstance = null;
 let userMarker = null;
 let mapMarkers = [];
 let selectedPharmacy = null;
+<<<<<<< Updated upstream
 const state = { located: false, step: 0, month: 0, res: 5 };
+=======
+const state = { located: false, step: 0, month: 4, res: 5 };
+>>>>>>> Stashed changes
 const MAP_CENTER = { lat: -7.23056, lng: -35.88111 };
 const ETAPAS = [
   { n: '01', titulo: 'Levantamento de requisitos', texto: 'Entender o que a população precisa para localizar as farmácias participantes e transformar isso em requisitos claros para o sistema.', itens: ['Documento de requisitos', 'Histórias de usuário', 'Protótipo de telas'] },
@@ -553,8 +554,8 @@ $('prev').addEventListener('click', () => goStep(state.step - 1));
 $('next').addEventListener('click', () => goStep(state.step + 1));
 
 /* ===== Cronograma ===== */
-const status = (i) => (i < ATUAL ? 'Concluído' : i === ATUAL ? 'Em andamento' : 'Próximo');
-const cls = (i) => (i < ATUAL ? 'done' : i === ATUAL ? 'now' : 'next');
+const status = () => 'Concluído';
+const cls = () => 'done';
 
 function renderSchedule() {
   $('months').innerHTML = MESES.map((m, i) =>
@@ -581,8 +582,8 @@ $('months').addEventListener('click', (e) => { const b = e.target.closest('.mont
 $('gantt').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) goMonth(+b.dataset.i); });
 
 function renderProgress() {
-  const pct = Math.round(((ATUAL + 0.5) / MESES.length) * 100);
-  $('progress-label').textContent = ATUAL === 4 ? 'Reta final' : `Etapa ${ATUAL + 1} de 5`;
+  const pct = 100;
+  $('progress-label').textContent = 'Concluído em dezembro de 2026';
   requestAnimationFrame(() => { $('progress-bar').style.width = pct + '%'; });
 }
 
