@@ -23,9 +23,7 @@ A planilha utilizada foi `FarmaciasparticipantesdoPFPB-02.10.2026.xlsx`, informa
 
 ```text
 index.html                         entrada da homepage para GitHub Pages
-Farmácia Popular no Mapa.html       cópia legada da homepage
 config.js                           configuração local da chave do mapa
-config.example.js                   modelo de configuração
 data/farmacias.db                   base SQLite nacional
 data/farmacias-campina-grande.json  recorte consumido pela página
 scripts/import_excel.py             recria/atualiza o SQLite a partir do Excel
@@ -36,7 +34,7 @@ O GitHub Pages hospeda arquivos estáticos e não consulta SQLite diretamente no
 
 ## Configuração do mapa
 
-A página pode ser aberta sem configuração, mas o mapa real só aparece quando `config.js` contém uma chave válida.
+A página pode ser aberta por duplo clique. Os dados municipais possuem um fallback embutido no `index.html`, evitando o erro de `fetch()` bloqueado pelo navegador em `file://`. O mapa real só aparece quando `config.js` contém uma chave válida.
 
 Para a demonstração acadêmica, a opção recomendada é obter uma **Maps Demo Key** oficial, destinada a prototipação e sem necessidade de informar faturamento. Ela possui limites diários e não deve ser usada como chave de produção. Consulte a documentação oficial:
 
@@ -98,7 +96,7 @@ A demonstração não confirma estoque, disponibilidade de medicamentos, horári
 4. Acesse a URL fornecida pelo GitHub Pages.
 5. Se o mapa não carregar, confira a chave, as restrições do domínio e o console do navegador.
 
-O arquivo `config.js` deste pacote não contém uma chave real. Isso evita incluir credenciais no ZIP e permite que cada ambiente de demonstração configure sua própria chave.
+O arquivo `config.js` deste pacote não contém uma chave real. Isso evita incluir credenciais no ZIP e permite que cada ambiente de demonstração configure sua própria chave. O SQLite e o JSON continuam no pacote para manutenção e publicação; o fallback embutido existe apenas para permitir a abertura direta do HTML.
 
 ## Referências do projeto
 
