@@ -35,6 +35,9 @@ h1,h2,h3{margin:0}
 h2{font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
 p{margin:0}
 .lead{font-size:18px;line-height:1.65;color:var(--muted)}
+.source-note{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px solid #BFD8C9;border-radius:16px;background:#ECF7F0;color:var(--ink);font-size:14px;line-height:1.55}
+.source-note strong{display:block;margin-bottom:2px}
+.source-note a{font-weight:700}
 section{scroll-margin-top:72px}
 
 /* Cabeçalho */
@@ -207,6 +210,10 @@ footer{background:var(--dark);color:#C9D8D2}
         <a class="btn btn-ghost" href="#cronograma">Ver cronograma</a>
       </div>
       <p style="font-size:14px;color:var(--muted)">Experimente: toque nos pinos do mapa ou use sua localização.</p>
+      <div class="source-note" role="note">
+        <span aria-hidden="true" style="font-size:20px;line-height:1">✓</span>
+        <div><strong>Base oficial do Ministério da Saúde</strong>Os estabelecimentos foram obtidos da publicação oficial <a href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/publicacoes/farmacias-participante-do-programa-farmacia-popular/view" target="_blank" rel="noopener">Lista de Farmácias Participantes do Programa Farmácia Popular do Brasil</a>, com lista de 02/10/2026. O recorte inicial é Campina Grande/PB.</div>
+      </div>
     </div>
 
     <div class="hero-map">
